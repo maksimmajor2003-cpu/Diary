@@ -12,7 +12,27 @@ body { background-color: var(--bg-color); color: #fff; height: 100dvh; display: 
 .content { flex: 1; position: relative; overflow: hidden; display: flex; flex-direction: column; background-image: radial-gradient(circle, #333 1px, transparent 1px); background-size: 15px 15px; background-position: center; }
 .honeycomb { position: relative; width: 100%; height: 100%; }
 .connection-line { position: absolute; background-color: var(--neon-color); opacity: 0.15; z-index: 1; box-shadow: 0 0 5px var(--neon-color); }
-.cell { position: absolute; background: var(--neon-color); color: #000; border-radius: var(--cell-shape); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 0 0 2px var(--neon-color), 0 0 20px var(--neon-glow); border: 1px solid var(--neon-color); overflow: hidden; z-index: 2; -webkit-mask-image: var(--cell-mask); mask-image: var(--cell-mask); }
+.cell { 
+    position: absolute; 
+    background: var(--neon-color); 
+    color: #000; 
+    border-radius: var(--cell-shape); 
+    display: flex; 
+    flex-direction: column; 
+    justify-content: center; 
+    align-items: center; 
+    text-align: center; 
+    cursor: pointer; 
+    transition: all 0.3s ease; 
+    /* Вот тут добавлена магия мягкой тени позади */
+    filter: drop-shadow(0 0 40px var(--neon-glow)); 
+    box-shadow: 0 0 0 2px var(--neon-color), 0 0 20px var(--neon-glow); 
+    border: 1px solid var(--neon-color); 
+    overflow: hidden; 
+    z-index: 2; 
+    -webkit-mask-image: var(--cell-mask); 
+    mask-image: var(--cell-mask); 
+}
 .cell:active { transform: scale(0.95) !important; box-shadow: 0 0 0 3px var(--neon-color), 0 0 40px var(--neon-glow); }
 .cell .subject { font-weight: 800; font-size: 16px; margin-bottom: 2px; z-index: 2; }
 .cell .time { font-size: 10px; color: #444; font-weight: 500; z-index: 2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 90%; }
