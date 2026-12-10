@@ -1,379 +1,145 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Кастом-Дневник</title>
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
-        
-        /* Переменные для цветов (меняются в настройках) */
-        :root {
-            --neon-color: #ffffff;
-            --neon-glow: rgba(255, 255, 255, 0.4);
-            --bg-color: #000000;
-            --cell-shape: 50%; /* 50% - круг, 20% - соты, 35% - пупырчатые */
-        }
-
-        body { background-color: var(--bg-color); color: #fff; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
-        
-        .header { padding: 15px 20px; display: flex; justify-content: space-between; font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: 1px; z-index: 10; }
-        .content { flex: 1; position: relative; overflow: hidden; display: flex; flex-direction: column; background-image: radial-gradient(circle, #333 1px, transparent 1px); background-size: 15px 15px; background-position: center; }
-        
-        /* Соты и соединения */
-        .honeycomb { position: relative; width: 100%; height: 100%; }
-        
-        .connection-line {
-            position: absolute;
-            background-color: var(--neon-color);
-            opacity: 0.2; /* Бледные линии */
-            z-index: 1;
-            box-shadow: 0 0 5px var(--neon-color);
-        }
-
-        .cell { 
-            position: absolute; 
-            background: var(--neon-color); 
-            color: #000; 
-            border-radius: var(--cell-shape); 
-            display: flex; 
-            flex-direction: column; 
-            justify-content: center; 
-            align-items: center; 
-            text-align: center; 
-            cursor: pointer; 
-            transition: all 0.3s ease; 
-            box-shadow: 0 0 0 2px var(--neon-color), 0 0 20px var(--neon-glow); 
-            border: 1px solid var(--neon-color); 
-            overflow: hidden;
-            z-index: 2;
-        }
-        .cell:active { transform: scale(0.95) !important; box-shadow: 0 0 0 3px var(--neon-color), 0 0 40px var(--neon-glow); }
-        .cell .subject { font-weight: 800; font-size: 16px; margin-bottom: 2px; z-index: 2; }
-        .cell .time { font-size: 10px; color: #444; font-weight: 500; z-index: 2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 90%; }
-        
-        .cell.pos-0 { width: 150px; height: 150px; left: 50%; top: 45%; transform: translate(-50%, -50%); z-index: 10; }
-        .cell.pos-0 .subject { font-size: 24px; }
-        .cell.pos-0 .time { font-size: 12px; max-width: 80%; }
-        .cell.pos-1 { width: 100px; height: 100px; left: 8%; top: 10%; }
-        .cell.pos-2 { width: 100px; height: 100px; left: 72%; top: 15%; }
-        .cell.pos-3 { width: 100px; height: 100px; left: 5%; top: 60%; }
-        .cell.pos-4 { width: 100px; height: 100px; left: 75%; top: 65%; }
-        .cell.pos-5 { width: 100px; height: 100px; left: 40%; top: 80%; }
-
-        /* Экраны */
-        #gradesScreen, #lessonsScreen, #settingsScreen { display: none; padding: 20px; overflow-y: auto; height: 100%; }
-        
-        .avg-box { background: #1a1a1a; border: 1px solid #444; border-radius: 15px; padding: 20px; text-align: center; margin-bottom: 20px; }
-        .avg-box h3 { font-size: 14px; color: #888; margin-bottom: 10px; text-transform: uppercase; }
-        .avg-box .avg-number { font-size: 48px; font-weight: bold; color: var(--neon-color); text-shadow: 0 0 15px var(--neon-glow); }
-        
-        .subject-row { display: flex; justify-content: space-between; align-items: center; background: #121212; padding: 15px; border-radius: 15px; margin-bottom: 10px; border: 1px solid #222; }
-        .sub-info { display: flex; flex-direction: column; }
-        .sub-name { font-size: 16px; font-weight: bold; margin-bottom: 5px; }
-        .sub-grades { font-size: 12px; color: #888; }
-        .add-grade-btn { background: var(--neon-color); color: #000; border: none; width: 40px; height: 40px; border-radius: 50%; font-size: 20px; font-weight: bold; cursor: pointer; box-shadow: 0 0 10px var(--neon-glow); display: flex; justify-content: center; align-items: center; }
-
-        .lesson-card { background: #121212; border: 1px solid #222; border-radius: 15px; padding: 15px; margin-bottom: 10px; }
-        .lesson-day { color: var(--neon-color); font-weight: bold; font-size: 16px; text-transform: uppercase; }
-        .lesson-list { color: #888; font-size: 14px; margin-top: 5px; }
-
-        #settingsScreen { flex-direction: column; align-items: center; }
-        .settings-group { background: #121212; border: 1px solid #222; border-radius: 15px; padding: 20px; width: 100%; margin-bottom: 20px; }
-        .settings-group h3 { margin-bottom: 15px; font-size: 16px; color: var(--neon-color); text-align: center; }
-        
-        /* Кнопки выбора цвета */
-        .color-picker { display: flex; justify-content: space-around; margin-bottom: 20px; }
-        .color-btn { width: 40px; height: 40px; border-radius: 50%; border: 2px solid #444; cursor: pointer; transition: 0.2s; }
-        .color-btn.active { border-color: #fff; transform: scale(1.1); }
-
-        /* Кнопки выбора формы */
-        .shape-picker { display: flex; justify-content: space-around; }
-        .shape-btn { width: 50px; height: 50px; border: 1px solid #555; background: #000; display: flex; justify-content: center; align-items: center; cursor: pointer; font-size: 12px; color: #888; }
-        .shape-btn.active { border-color: var(--neon-color); color: var(--neon-color); box-shadow: 0 0 10px var(--neon-glow); }
-        
-        .danger-btn { background: transparent; color: #ff4d4d; border: 1px solid #ff4d4d; padding: 15px 30px; border-radius: 15px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 20px; width: 100%; }
-
-        /* Нижняя навигация */
-        .bottom-nav { background-color: #121212; border-top: 1px solid #222; display: flex; justify-content: space-around; align-items: center; padding: 10px 15px 35px 15px; border-radius: 35px 35px 0 0; position: relative; z-index: 50; }
-        .nav-item { background: none; border: none; color: #666; font-size: 14px; padding: 8px 12px; border-radius: 20px; cursor: pointer; transition: all 0.3s ease; }
-        .nav-item.active { color: #000; background-color: var(--neon-color); font-weight: bold; box-shadow: 0 0 15px var(--neon-glow); }
-        .nav-plus { background-color: var(--neon-color); color: #000; border: none; width: 55px; height: 55px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 32px; font-weight: 300; cursor: pointer; position: relative; z-index: 999; box-shadow: 0 0 15px var(--neon-glow); margin-left: 5px; }
-
-        /* Модалки */
-        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(5px); z-index: 1000; justify-content: center; align-items: center; }
-        .modal-content { background: #1a1a1a; padding: 25px; border-radius: 20px; width: 85%; max-width: 400px; border: 1px solid #333; }
-        .modal-content h2 { font-size: 18px; margin-bottom: 15px; text-align: center; }
-        .modal-content input, .modal-content select { width: 100%; padding: 12px; margin-bottom: 15px; background: #000; border: 1px solid #444; border-radius: 10px; color: #fff; font-size: 16px; outline: none; }
-        .modal-buttons { display: flex; gap: 10px; }
-        .btn { flex: 1; padding: 12px; border-radius: 10px; border: none; font-weight: bold; cursor: pointer; font-size: 16px; }
-        .btn-save { background: var(--neon-color); color: #000; }
-        .btn-cancel { background: #333; color: #fff; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Кастом-Дневник</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+:root { --neon-color: #ffffff; --neon-glow: rgba(255, 255, 255, 0.4); --bg-color: #000000; --cell-shape: 50%; }
+body { background-color: var(--bg-color); color: #fff; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+.header { padding: 15px 20px; display: flex; justify-content: space-between; font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: 1px; z-index: 10; }
+.content { flex: 1; position: relative; overflow: hidden; display: flex; flex-direction: column; background-image: radial-gradient(circle, #333 1px, transparent 1px); background-size: 15px 15px; background-position: center; }
+.honeycomb { position: relative; width: 100%; height: 100%; }
+.connection-line { position: absolute; background-color: var(--neon-color); opacity: 0.15; z-index: 1; box-shadow: 0 0 5px var(--neon-color); }
+.cell { position: absolute; background: var(--neon-color); color: #000; border-radius: var(--cell-shape); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 0 0 2px var(--neon-color), 0 0 20px var(--neon-glow); border: 1px solid var(--neon-color); overflow: hidden; z-index: 2; }
+.cell:active { transform: scale(0.95) !important; box-shadow: 0 0 0 3px var(--neon-color), 0 0 40px var(--neon-glow); }
+.cell .subject { font-weight: 800; font-size: 16px; margin-bottom: 2px; z-index: 2; }
+.cell .time { font-size: 10px; color: #444; font-weight: 500; z-index: 2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 90%; }
+.cell.pos-0 { width: 150px; height: 150px; left: 50%; top: 45%; transform: translate(-50%, -50%); z-index: 10; }
+.cell.pos-0 .subject { font-size: 24px; }
+.cell.pos-0 .time { font-size: 12px; max-width: 80%; }
+.cell.pos-1 { width: 100px; height: 100px; left: 8%; top: 10%; }
+.cell.pos-2 { width: 100px; height: 100px; left: 72%; top: 15%; }
+.cell.pos-3 { width: 100px; height: 100px; left: 5%; top: 60%; }
+.cell.pos-4 { width: 100px; height: 100px; left: 75%; top: 65%; }
+.cell.pos-5 { width: 100px; height: 100px; left: 40%; top: 80%; }
+#gradesScreen, #lessonsScreen, #settingsScreen { display: none; padding: 20px; overflow-y: auto; height: 100%; }
+.avg-box { background: #1a1a1a; border: 1px solid #444; border-radius: 15px; padding: 20px; text-align: center; margin-bottom: 20px; }
+.avg-box h3 { font-size: 14px; color: #888; margin-bottom: 10px; text-transform: uppercase; }
+.avg-box .avg-number { font-size: 48px; font-weight: bold; color: var(--neon-color); text-shadow: 0 0 15px var(--neon-glow); }
+.subject-row { display: flex; justify-content: space-between; align-items: center; background: #121212; padding: 15px; border-radius: 15px; margin-bottom: 10px; border: 1px solid #222; }
+.sub-info { display: flex; flex-direction: column; }
+.sub-name { font-size: 16px; font-weight: bold; margin-bottom: 5px; }
+.sub-grades { font-size: 12px; color: #888; }
+.add-grade-btn { background: var(--neon-color); color: #000; border: none; width: 40px; height: 40px; border-radius: 50%; font-size: 20px; font-weight: bold; cursor: pointer; box-shadow: 0 0 10px var(--neon-glow); display: flex; justify-content: center; align-items: center; }
+.lesson-card { background: #121212; border: 1px solid #222; border-radius: 15px; padding: 15px; margin-bottom: 10px; }
+.lesson-day { color: var(--neon-color); font-weight: bold; font-size: 16px; text-transform: uppercase; }
+.lesson-list { color: #888; font-size: 14px; margin-top: 5px; }
+#settingsScreen { flex-direction: column; align-items: center; }
+.settings-group { background: #121212; border: 1px solid #222; border-radius: 15px; padding: 20px; width: 100%; margin-bottom: 20px; }
+.settings-group h3 { margin-bottom: 15px; font-size: 16px; color: var(--neon-color); text-align: center; }
+.color-picker { display: flex; justify-content: space-around; margin-bottom: 20px; }
+.color-btn { width: 40px; height: 40px; border-radius: 50%; border: 2px solid #444; cursor: pointer; transition: 0.2s; }
+.color-btn.active { border-color: #fff; transform: scale(1.1); }
+.shape-picker { display: flex; justify-content: space-around; }
+.shape-btn { width: 50px; height: 50px; border: 1px solid #555; background: #000; display: flex; justify-content: center; align-items: center; cursor: pointer; font-size: 12px; color: #888; }
+.shape-btn.active { border-color: var(--neon-color); color: var(--neon-color); box-shadow: 0 0 10px var(--neon-glow); }
+.danger-btn { background: transparent; color: #ff4d4d; border: 1px solid #ff4d4d; padding: 15px 30px; border-radius: 15px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 20px; width: 100%; }
+.bottom-nav { background-color: #121212; border-top: 1px solid #222; display: flex; justify-content: space-around; align-items: center; padding: 10px 15px 35px 15px; border-radius: 35px 35px 0 0; position: relative; z-index: 50; }
+.nav-item { background: none; border: none; color: #666; font-size: 14px; padding: 8px 12px; border-radius: 20px; cursor: pointer; transition: all 0.3s ease; }
+.nav-item.active { color: #000; background-color: var(--neon-color); font-weight: bold; box-shadow: 0 0 15px var(--neon-glow); }
+.nav-plus { background-color: var(--neon-color); color: #000; border: none; width: 55px; height: 55px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 32px; font-weight: 300; cursor: pointer; position: relative; z-index: 999; box-shadow: 0 0 15px var(--neon-glow); margin-left: 5px; }
+.modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(5px); z-index: 1000; justify-content: center; align-items: center; }
+.modal-content { background: #1a1a1a; padding: 25px; border-radius: 20px; width: 85%; max-width: 400px; border: 1px solid #333; }
+.modal-content h2 { font-size: 18px; margin-bottom: 15px; text-align: center; }
+.modal-content input, .modal-content select { width: 100%; padding: 12px; margin-bottom: 15px; background: #000; border: 1px solid #444; border-radius: 10px; color: #fff; font-size: 16px; outline: none; }
+.modal-buttons { display: flex; gap: 10px; }
+.btn { flex: 1; padding: 12px; border-radius: 10px; border: none; font-weight: bold; cursor: pointer; font-size: 16px; }
+.btn-save { background: var(--neon-color); color: #000; }
+.btn-cancel { background: #333; color: #fff; }
+</style>
 </head>
 <body>
-
-    <div class="header">
-        <span id="currentDate">Загрузка...</span>
-        <span>НЕДЕЛЯ 50 • ЧЁТ</span>
-    </div>
-
-    <div class="content" id="mainScreen">
-        <div class="honeycomb" id="homeScreen"></div>
-        
-        <div id="gradesScreen">
-            <div class="avg-box">
-                <h3>Средний балл</h3>
-                <div class="avg-number" id="totalAvg">0.0</div>
-            </div>
-            <div id="subjectsList"></div>
-        </div>
-
-        <div id="lessonsScreen">
-            <div id="lessonsList"></div>
-        </div>
-
-        <div id="settingsScreen">
-            <h2 style="margin-bottom: 20px;">Настройки</h2>
-            
-            <div class="settings-group">
-                <h3>Внешний вид</h3>
-                <div class="color-picker">
-                    <button class="color-btn active" style="background: #ffffff;" onclick="setTheme('#ffffff', 'rgba(255,255,255,0.4)', this)"></button>
-                    <button class="color-btn" style="background: #00ffff;" onclick="setTheme('#00ffff', 'rgba(0,255,255,0.4)', this)"></button>
-                    <button class="color-btn" style="background: #ff00ff;" onclick="setTheme('#ff00ff', 'rgba(255,0,255,0.4)', this)"></button>
-                    <button class="color-btn" style="background: #00ff00;" onclick="setTheme('#00ff00', 'rgba(0,255,0,0.4)', this)"></button>
-                </div>
-
-                <h3>Форма кружков</h3>
-                <div class="shape-picker">
-                    <button class="shape-btn active" onclick="setShape('50%', this)">Круг</button>
-                    <button class="shape-btn" onclick="setShape('20%', this)">Соты</button>
-                    <button class="shape-btn" onclick="setShape('35%', this)">Пупырчатые</button>
-                </div>
-            </div>
-
-            <button class="danger-btn" onclick="resetAllData()">Сбросить все данные</button>
-            <div class="info-text" style="margin-top: 20px; font-size: 12px; color: #555; text-align: center;">
-                Кастом-Дневник v2.0<br>
-                Сделано с любовью и неоном.
-            </div>
-        </div>
-    </div>
-
-    <div class="bottom-nav">
-        <button class="nav-item active" onclick="switchTab('dz', this)">ДЗ</button>
-        <button class="nav-item" onclick="switchTab('lessons', this)">Уроки</button>
-        <button class="nav-item" onclick="switchTab('grades', this)">Оценки</button>
-        <button class="nav-item" onclick="switchTab('settings', this)">⚙️</button>
-        <button class="nav-plus" id="mainPlusBtn" onclick="handlePlusClick()">+</button>
-    </div>
-
-    <!-- Модалки (оставляем без изменений) -->
-    <div class="modal" id="addTaskModal">
-        <div class="modal-content">
-            <h2>Добавить задание</h2>
-            <input type="text" id="subjectInput" placeholder="Предмет">
-            <input type="text" id="taskInput" placeholder="Что задано?">
-            <div class="modal-buttons">
-                <button class="btn btn-cancel" onclick="closeModal('addTaskModal')">Отмена</button>
-                <button class="btn btn-save" onclick="saveTask()">Сохранить</button>
-            </div>
-        </div>
-    </div>
-
-    <div class="modal" id="addGradeModal">
-        <div class="modal-content">
-            <h2 id="gradeModalTitle">Оценка</h2>
-            <input type="number" id="gradeInput" placeholder="Введи оценку (2-5)" min="2" max="5">
-            <div class="modal-buttons">
-                <button class="btn btn-cancel" onclick="closeModal('addGradeModal')">Отмена</button>
-                <button class="btn btn-save" onclick="saveGrade()">Добавить</button>
-            </div>
-        </div>
-    </div>
-
-    <div class="modal" id="addLessonModal">
-        <div class="modal-content">
-            <h2>Добавить урок</h2>
-            <select id="daySelect">
-                <option value="Понедельник">Понедельник</option>
-                <option value="Вторник">Вторник</option>
-                <option value="Среда">Среда</option>
-                <option value="Четверг">Четверг</option>
-                <option value="Пятница">Пятница</option>
-                <option value="Суббота">Суббота</option>
-            </select>
-            <input type="text" id="lessonInput" placeholder="Название предмета">
-            <div class="modal-buttons">
-                <button class="btn btn-cancel" onclick="closeModal('addLessonModal')">Отмена</button>
-                <button class="btn btn-save" onclick="saveLesson()">Добавить</button>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        // --- ИНИЦИАЛИЗАЦИЯ ДАННЫХ ---
-        let tasks = JSON.parse(localStorage.getItem('diaryTasks')) || [
-            { id: 1, subject: 'Гео', task: 'Параграф 15' },
-            { id: 2, subject: 'Лит', task: 'Стих' },
-            { id: 3, subject: 'Алг', task: 'Номера 12-15' }
-        ];
-        
-        let gradesData = JSON.parse(localStorage.getItem('diaryGrades')) || [
-            { name: 'Алгебра', grades: [5, 4, 5] },
-            { name: 'Русский', grades: [4, 4, 3] },
-            { name: 'Физика', grades: [5, 5] },
-            { name: 'История', grades: [4] }
-        ];
-
-        let lessonsData = JSON.parse(localStorage.getItem('diaryLessons')) || {
-            "Понедельник": ["Русский", "Математика", "Физика"],
-            "Вторник": ["История", "Английский"],
-            "Среда": ["Химия", "Биология"]
-        };
-
-        // Настройки внешнего вида
-        let appSettings = JSON.parse(localStorage.getItem('diarySettings')) || {
-            color: '#ffffff',
-            glow: 'rgba(255, 255, 255, 0.4)',
-            shape: '50%'
-        };
-
-        let currentSubjectIndex = -1; 
-        let currentTab = 'dz';
-
-        // Применяем сохраненные настройки при загрузке
-        document.documentElement.style.setProperty('--neon-color', appSettings.color);
-        document.documentElement.style.setProperty('--neon-glow', appSettings.glow);
-        document.documentElement.style.setProperty('--cell-shape', appSettings.shape);
-
-        function saveData() {
-            localStorage.setItem('diaryTasks', JSON.stringify(tasks));
-            localStorage.setItem('diaryGrades', JSON.stringify(gradesData));
-            localStorage.setItem('diaryLessons', JSON.stringify(lessonsData));
-            localStorage.setItem('diarySettings', JSON.stringify(appSettings));
-        }
-
-        // --- ДАТА ---
-        const dateEl = document.getElementById('currentDate');
-        const options = { weekday: 'short', day: 'numeric', month: 'long' };
-        let dateStr = new Date().toLocaleDateString('ru-RU', options);
-        dateEl.innerText = dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
-
-        // --- ОТРИСОВКА ДЗ (СОТЫ + ЛИНИИ) ---
-        function renderHoneycomb() {
-            const container = document.getElementById('homeScreen');
-            container.innerHTML = '';
-            
-            // Координаты центров для линий
-            const centers = [
-                { x: 50, y: 45 }, // pos-0
-                { x: 13, y: 15 }, // pos-1
-                { x: 77, y: 20 }, // pos-2
-                { x: 10, y: 65 }, // pos-3
-                { x: 80, y: 70 }, // pos-4
-                { x: 45, y: 85 }  // pos-5
-            ];
-
-            // Рисуем соединительные линии (декоративные)
-            if (tasks.length > 1) {
-                for (let i = 1; i < tasks.length && i < 6; i++) {
-                    const line = document.createElement('div');
-                    line.className = 'connection-line';
-                    
-                    const p1 = centers[0];
-                    const p2 = centers[i];
-                    
-                    // Вычисляем длину и угол
-                    const length = Math.sqrt(Math.pow(p2.x - p1.x, 2) + Math.pow(p2.y - p1.y, 2));
-                    const angle = Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180 / Math.PI;
-                    
-                    line.style.width = `${length}%`;
-                    line.style.height = '2px';
-                    line.style.left = `${p1.x}%`;
-                    line.style.top = `${p1.y}%`;
-                    line.style.transformOrigin = '0 0';
-                    line.style.transform = `rotate(${angle}deg)`;
-                    
-                    container.appendChild(line);
-                }
-            }
-
-            // Рисуем сами круги
-            tasks.slice(0, 6).forEach((task, index) => {
-                const div = document.createElement('div');
-                div.className = `cell pos-${index}`;
-                div.innerHTML = `<span class="subject">${task.subject.substring(0, 4)}</span><span class="time">${task.task.substring(0, 12)}</span>`;
-                div.onclick = () => alert(`Предмет: ${task.subject}\nЗадание: ${task.task}`);
-                container.appendChild(div);
-            });
-        }
-
-        // --- НАСТРОЙКИ ВНЕШНЕГО ВИДА ---
-        function setTheme(color, glow, btn) {
-            document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            
-            appSettings.color = color;
-            appSettings.glow = glow;
-            
-            document.documentElement.style.setProperty('--neon-color', color);
-            document.documentElement.style.setProperty('--neon-glow', glow);
-            saveData();
-        }
-
-        function setShape(shape, btn) {
-            document.querySelectorAll('.shape-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            
-            appSettings.shape = shape;
-            document.documentElement.style.setProperty('--cell-shape', shape);
-            saveData();
-        }
-
-        // --- ОСТАЛЬНЫЕ ФУНКЦИИ ---
-        function renderGrades() {
-            const list = document.getElementById('subjectsList');
-            list.innerHTML = '';
-            let totalSum = 0, totalCount = 0;
-            gradesData.forEach((sub, index) => {
-                totalSum += sub.grades.reduce((a, b) => a + b, 0);
-                totalCount += sub.grades.length;
-                const div = document.createElement('div');
-                div.className = 'subject-row';
-                div.innerHTML = `
-                    <div class="sub-info">
-                        <span class="sub-name">${sub.name}</span>
-                        <span class="sub-grades">${sub.grades.length > 0 ? sub.grades.join(', ') : 'нет оценок'}</span>
-                    </div>
-                    <button class="add-grade-btn" onclick="openGradeModal(${index})">+</button>
-                `;
-                list.appendChild(div);
-            });
-            document.getElementById('totalAvg').innerText = totalCount === 0 ? '0.0' : (totalSum / totalCount).toFixed(1);
-        }
-
-        function renderLessons() {
-            const list = document.getElementById('lessonsList');
-            list.innerHTML = '';
-            for (const day in lessonsData) {
-                if (lessonsData[day].length === 0) continue;
-                const div = document.createElement('div');
-                div.className = 'lesson-card';
-                div.innerHTML = `<div class="lesson-info"><span class="lesson-day">${day}</span><span class="lesson-list">${lessonsData[day].join(', ')}</span></div>`;
-                list.appendChild(div);
-            }
-            if (list.innerHTML === '') list.innerHTML = '<p style="text-align:center; color:#555;">Пока нет уроков.</p>';
-        }
-
-        function handlePlusClick() {
-            if (currentTab === 'dz') openModal('addTaskModal');
-            else if (currentTab === 'lessons') openModal('addLessonModal');
-        }
-
-        function saveTask() {
-            const subject = document.getElementById('subjectInput').value.trim();
-            const task = document.getElementById('taskInput').value.trim();
-            if (subject === '' || task === '') return alert('Заполни оба поля!');
-            tasks.unshift
+<div class="header"><span id="currentDate">Загрузка...</span><span>НЕДЕЛЯ 50 • ЧЁТ</span></div>
+<div class="content" id="mainScreen">
+<div class="honeycomb" id="homeScreen"></div>
+<div id="gradesScreen"><div class="avg-box"><h3>Средний балл</h3><div class="avg-number" id="totalAvg">0.0</div></div><div id="subjectsList"></div></div>
+<div id="lessonsScreen"><div id="lessonsList"></div></div>
+<div id="settingsScreen">
+<h2 style="margin-bottom: 20px;">Настройки</h2>
+<div class="settings-group">
+<h3>Внешний вид</h3>
+<div class="color-picker">
+<button class="color-btn active" style="background: #ffffff;" onclick="setTheme('#ffffff', 'rgba(255,255,255,0.4)', this)"></button>
+<button class="color-btn" style="background: #00ffff;" onclick="setTheme('#00ffff', 'rgba(0,255,255,0.4)', this)"></button>
+<button class="color-btn" style="background: #ff00ff;" onclick="setTheme('#ff00ff', 'rgba(255,0,255,0.4)', this)"></button>
+<button class="color-btn" style="background: #00ff00;" onclick="setTheme('#00ff00', 'rgba(0,255,0,0.4)', this)"></button>
+</div>
+<h3>Форма кружков</h3>
+<div class="shape-picker">
+<button class="shape-btn active" onclick="setShape('50%', this)">Круг</button>
+<button class="shape-btn" onclick="setShape('20%', this)">Соты</button>
+<button class="shape-btn" onclick="setShape('35%', this)">Пупыр</button>
+</div>
+</div>
+<button class="danger-btn" onclick="resetAllData()">Сбросить все данные</button>
+<div class="info-text" style="margin-top: 20px; font-size: 12px; color: #555; text-align: center;">Кастом-Дневник v2.0<br>Сделано с любовью и неоном.</div>
+</div>
+</div>
+<div class="bottom-nav">
+<button class="nav-item active" onclick="switchTab('dz', this)">ДЗ</button>
+<button class="nav-item" onclick="switchTab('lessons', this)">Уроки</button>
+<button class="nav-item" onclick="switchTab('grades', this)">Оценки</button>
+<button class="nav-item" onclick="switchTab('settings', this)">⚙️</button>
+<button class="nav-plus" id="mainPlusBtn" onclick="handlePlusClick()">+</button>
+</div>
+<div class="modal" id="addTaskModal"><div class="modal-content"><h2>Добавить задание</h2><input type="text" id="subjectInput" placeholder="Предмет"><input type="text" id="taskInput" placeholder="Что задано?"><div class="modal-buttons"><button class="btn btn-cancel" onclick="closeModal('addTaskModal')">Отмена</button><button class="btn btn-save" onclick="saveTask()">Сохранить</button></div></div></div>
+<div class="modal" id="addGradeModal"><div class="modal-content"><h2 id="gradeModalTitle">Оценка</h2><input type="number" id="gradeInput" placeholder="Введи оценку (2-5)" min="2" max="5"><div class="modal-buttons"><button class="btn btn-cancel" onclick="closeModal('addGradeModal')">Отмена</button><button class="btn btn-save" onclick="saveGrade()">Добавить</button></div></div></div>
+<div class="modal" id="addLessonModal"><div class="modal-content"><h2>Добавить урок</h2><select id="daySelect"><option value="Понедельник">Понедельник</option><option value="Вторник">Вторник</option><option value="Среда">Среда</option><option value="Четверг">Четверг</option><option value="Пятница">Пятница</option><option value="Суббота">Суббота</option></select><input type="text" id="lessonInput" placeholder="Название предмета"><div class="modal-buttons"><button class="btn btn-cancel" onclick="closeModal('addLessonModal')">Отмена</button><button class="btn btn-save" onclick="saveLesson()">Добавить</button></div></div></div>
+<script>
+let tasks = JSON.parse(localStorage.getItem('diaryTasks')) || [{ id: 1, subject: 'Гео', task: 'Параграф 15' },{ id: 2, subject: 'Лит', task: 'Стих' },{ id: 3, subject: 'Алг', task: 'Номера 12-15' }];
+let gradesData = JSON.parse(localStorage.getItem('diaryGrades')) || [{ name: 'Алгебра', grades: [5, 4, 5] },{ name: 'Русский', grades: [4, 4, 3] },{ name: 'Физика', grades: [5, 5] },{ name: 'История', grades: [4] }];
+let lessonsData = JSON.parse(localStorage.getItem('diaryLessons')) || { "Понедельник": ["Русский", "Математика", "Физика"], "Вторник": ["История", "Английский"], "Среда": ["Химия", "Биология"] };
+let appSettings = JSON.parse(localStorage.getItem('diarySettings')) || { color: '#ffffff', glow: 'rgba(255, 255, 255, 0.4)', shape: '50%' };
+let currentSubjectIndex = -1, currentTab = 'dz';
+document.documentElement.style.setProperty('--neon-color', appSettings.color);
+document.documentElement.style.setProperty('--neon-glow', appSettings.glow);
+document.documentElement.style.setProperty('--cell-shape', appSettings.shape);
+function saveData() { localStorage.setItem('diaryTasks', JSON.stringify(tasks)); localStorage.setItem('diaryGrades', JSON.stringify(gradesData)); localStorage.setItem('diaryLessons', JSON.stringify(lessonsData)); localStorage.setItem('diarySettings', JSON.stringify(appSettings)); }
+const dateEl = document.getElementById('currentDate'); let dateStr = new Date().toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'long' }); dateEl.innerText = dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
+function renderHoneycomb() {
+const container = document.getElementById('homeScreen'); container.innerHTML = '';
+const centers = [{ x: 50, y: 45 }, { x: 13, y: 15 }, { x: 77, y: 20 }, { x: 10, y: 65 }, { x: 80, y: 70 }, { x: 45, y: 85 }];
+if (tasks.length > 1) {
+for (let i = 1; i < tasks.length && i < 6; i++) {
+const line = document.createElement('div'); line.className = 'connection-line';
+const p1 = centers[0], p2 = centers[i];
+const length = Math.sqrt(Math.pow(p2.x - p1.x, 2) + Math.pow(p2.y - p1.y, 2));
+const angle = Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180 / Math.PI;
+line.style.width = `${length}%`; line.style.height = '2px'; line.style.left = `${p1.x}%`; line.style.top = `${p1.y}%`; line.style.transformOrigin = '0 0'; line.style.transform = `rotate(${angle}deg)`;
+container.appendChild(line);
+}}
+tasks.slice(0, 6).forEach((task, index) => {
+const div = document.createElement('div'); div.className = `cell pos-${index}`;
+div.innerHTML = `<span class="subject">${task.subject.substring(0, 4)}</span><span class="time">${task.task.substring(0, 12)}</span>`;
+div.onclick = () => alert(`Предмет: ${task.subject}\nЗадание: ${task.task}`);
+container.appendChild(div);
+}); }
+function setTheme(color, glow, btn) { document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); appSettings.color = color; appSettings.glow = glow; document.documentElement.style.setProperty('--neon-color', color); document.documentElement.style.setProperty('--neon-glow', glow); saveData(); }
+function setShape(shape, btn) { document.querySelectorAll('.shape-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); appSettings.shape = shape; document.documentElement.style.setProperty('--cell-shape', shape); saveData(); }
+function renderGrades() { const list = document.getElementById('subjectsList'); list.innerHTML = ''; let totalSum = 0, totalCount = 0; gradesData.forEach((sub, index) => { totalSum += sub.grades.reduce((a, b) => a + b, 0); totalCount += sub.grades.length; const div = document.createElement('div'); div.className = 'subject-row'; div.innerHTML = `<div class="sub-info"><span class="sub-name">${sub.name}</span><span class="sub-grades">${sub.grades.length > 0 ? sub.grades.join(', ') : 'нет оценок'}</span></div><button class="add-grade-btn" onclick="openGradeModal(${index})">+</button>`; list.appendChild(div); }); document.getElementById('totalAvg').innerText = totalCount === 0 ? '0.0' : (totalSum / totalCount).toFixed(1); }
+function renderLessons() { const list = document.getElementById('lessonsList'); list.innerHTML = ''; for (const day in lessonsData) { if (lessonsData[day].length === 0) continue; const div = document.createElement('div'); div.className = 'lesson-card'; div.innerHTML = `<div class="lesson-info"><span class="lesson-day">${day}</span><span class="lesson-list">${lessonsData[day].join(', ')}</span></div>`; list.appendChild(div); } if (list.innerHTML === '') list.innerHTML = '<p style="text-align:center; color:#555;">Пока нет уроков.</p>'; }
+function handlePlusClick() { if (currentTab === 'dz') openModal('addTaskModal'); else if (currentTab === 'lessons') openModal('addLessonModal'); }
+function saveTask() { const subject = document.getElementById('subjectInput').value.trim(); const task = document.getElementById('taskInput').value.trim(); if (subject === '' || task === '') return alert('Заполни оба поля!'); tasks.unshift({ id: Date.now(), subject, task }); saveData(); renderHoneycomb(); closeModal('addTaskModal'); document.getElementById('subjectInput').value = ''; document.getElementById('taskInput').value = ''; }
+function openGradeModal(index) { currentSubjectIndex = index; document.getElementById('gradeModalTitle').innerText = `Оценка: ${gradesData[index].name}`; document.getElementById('gradeInput').value = ''; openModal('addGradeModal'); }
+function saveGrade() { const grade = parseInt(document.getElementById('gradeInput').value); if (isNaN(grade) || grade < 2 || grade > 5) return alert('Оценка от 2 до 5!'); gradesData[currentSubjectIndex].grades.push(grade); saveData(); renderGrades(); closeModal('addGradeModal'); }
+function saveLesson() { const day = document.getElementById('daySelect').value; const subject = document.getElementById('lessonInput').value.trim(); if (subject === '') return alert('Впиши предмет!'); if (!lessonsData[day]) lessonsData[day] = []; lessonsData[day].push(subject); saveData(); renderLessons(); closeModal('addLessonModal'); document.getElementById('lessonInput').value = ''; }
+function resetAllData() { if (confirm('Удалить ВСЕ данные?')) { localStorage.clear(); location.reload(); } }
+function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+function switchTab(tabName, btn) { currentTab = tabName; document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active')); btn.classList.add('active'); ['homeScreen', 'gradesScreen', 'lessonsScreen', 'settingsScreen'].forEach(id => document.getElementById(id).style.display = 'none'); const plusBtn = document.getElementById('mainPlusBtn'); if (tabName === 'dz') { document.getElementById('homeScreen').style.display = 'block'; plusBtn.style.display = 'flex'; } else if (tabName === 'grades') { document.getElementById('gradesScreen').style.display = 'block'; plusBtn.style.display = 'none'; renderGrades(); } else if (tabName === 'lessons') { document.getElementById('lessonsScreen').style.display = 'block'; plusBtn.style.display = 'flex'; renderLessons(); } else if (tabName === 'settings') { document.getElementById('settingsScreen').style.display = 'flex'; plusBtn.style.display = 'none'; } }
+renderHoneycomb(); renderGrades(); renderLessons();
+</script>
+</body>
+</html>
