@@ -3,36 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Кастом-Дневник</title>
+<title>depdiarym.kust</title>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
 :root { --neon-color: #ffffff; --neon-glow: rgba(255, 255, 255, 0.4); --bg-color: #000000; --cell-shape: 50%; --cell-mask: none; }
 body { background-color: var(--bg-color); color: #fff; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
-.header { padding: 15px 20px; display: flex; justify-content: space-between; font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: 1px; z-index: 10; position: sticky; top: 0; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); background: rgba(0,0,0,0.6); }
+.header { padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: 1px; z-index: 10; position: sticky; top: 0; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); background: rgba(0,0,0,0.6); }
+.brand-name { font-size: 16px; font-weight: 800; color: var(--neon-color); text-shadow: 0 0 10px var(--neon-glow), 0 0 20px var(--neon-glow); letter-spacing: 2px; text-transform: lowercase; }
 .content { flex: 1; position: relative; overflow: hidden; display: flex; flex-direction: column; background-image: radial-gradient(circle, #333 1px, transparent 1px); background-size: 15px 15px; background-position: center; }
 .honeycomb { position: relative; width: 100%; height: 100%; }
 .connection-line { position: absolute; background-color: var(--neon-color); opacity: 0.15; z-index: 1; box-shadow: 0 0 5px var(--neon-color); }
-.cell { 
-    position: absolute; 
-    background: var(--neon-color); 
-    color: #000; 
-    border-radius: var(--cell-shape); 
-    display: flex; 
-    flex-direction: column; 
-    justify-content: center; 
-    align-items: center; 
-    text-align: center; 
-    cursor: pointer; 
-    transition: all 0.3s ease; 
-    /* Вот тут добавлена магия мягкой тени позади */
-    filter: drop-shadow(0 0 40px var(--neon-glow)); 
-    box-shadow: 0 0 0 2px var(--neon-color), 0 0 20px var(--neon-glow); 
-    border: 1px solid var(--neon-color); 
-    overflow: hidden; 
-    z-index: 2; 
-    -webkit-mask-image: var(--cell-mask); 
-    mask-image: var(--cell-mask); 
-}
+.cell { position: absolute; background: var(--neon-color); color: #000; border-radius: var(--cell-shape); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; cursor: pointer; transition: all 0.3s ease; filter: drop-shadow(0 0 40px var(--neon-glow)); box-shadow: 0 0 0 2px var(--neon-color), 0 0 20px var(--neon-glow); border: 1px solid var(--neon-color); overflow: hidden; z-index: 2; -webkit-mask-image: var(--cell-mask); mask-image: var(--cell-mask); }
 .cell:active { transform: scale(0.95) !important; box-shadow: 0 0 0 3px var(--neon-color), 0 0 40px var(--neon-glow); }
 .cell .subject { font-weight: 800; font-size: 16px; margin-bottom: 2px; z-index: 2; }
 .cell .time { font-size: 10px; color: #444; font-weight: 500; z-index: 2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 90%; }
@@ -61,10 +42,10 @@ body { background-color: var(--bg-color); color: #fff; height: 100dvh; display: 
 #settingsScreen { flex-direction: column; align-items: center; }
 .settings-group { background: #121212; border: 1px solid #222; border-radius: 15px; padding: 20px; width: 100%; margin-bottom: 20px; }
 .settings-group h3 { margin-bottom: 15px; font-size: 16px; color: var(--neon-color); text-align: center; }
-.color-picker { display: flex; justify-content: space-around; margin-bottom: 20px; }
+.color-picker { display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; margin-bottom: 20px; }
 .color-btn { width: 40px; height: 40px; border-radius: 50%; border: 2px solid #444; cursor: pointer; transition: 0.2s; }
-.color-btn.active { border-color: #fff; transform: scale(1.1); }
-.shape-picker { display: flex; justify-content: space-around; }
+.color-btn.active { border-color: #fff; transform: scale(1.1); box-shadow: 0 0 10px #fff; }
+.shape-picker { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .shape-btn { width: 60px; height: 60px; border: 1px solid #555; background: #000; display: flex; justify-content: center; align-items: center; cursor: pointer; font-size: 12px; color: #888; border-radius: 10px; }
 .shape-btn.active { border-color: var(--neon-color); color: var(--neon-color); box-shadow: 0 0 10px var(--neon-glow); }
 .danger-btn { background: transparent; color: #ff4d4d; border: 1px solid #ff4d4d; padding: 15px 30px; border-radius: 15px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 20px; width: 100%; }
@@ -83,7 +64,10 @@ body { background-color: var(--bg-color); color: #fff; height: 100dvh; display: 
 </style>
 </head>
 <body>
-<div class="header"><span id="currentDate">Загрузка...</span><span>НЕДЕЛЯ 50 • ЧЁТ</span></div>
+<div class="header">
+    <span class="brand-name">depdiarym.kust</span>
+    <span id="currentDate" style="font-size: 10px;">Загрузка...</span>
+</div>
 <div class="content" id="mainScreen">
 <div class="honeycomb" id="homeScreen"></div>
 <div id="gradesScreen"><div class="avg-box"><h3>Средний балл</h3><div class="avg-number" id="totalAvg">0.0</div></div><div id="subjectsList"></div></div>
@@ -91,22 +75,28 @@ body { background-color: var(--bg-color); color: #fff; height: 100dvh; display: 
 <div id="settingsScreen">
 <h2 style="margin-bottom: 20px;">Настройки</h2>
 <div class="settings-group">
-<h3>Внешний вид</h3>
+<h3>Цвет свечения</h3>
 <div class="color-picker">
 <button class="color-btn active" style="background: #ffffff;" onclick="setTheme('#ffffff', 'rgba(255,255,255,0.4)', this)"></button>
 <button class="color-btn" style="background: #00ffff;" onclick="setTheme('#00ffff', 'rgba(0,255,255,0.4)', this)"></button>
 <button class="color-btn" style="background: #ff00ff;" onclick="setTheme('#ff00ff', 'rgba(255,0,255,0.4)', this)"></button>
 <button class="color-btn" style="background: #00ff00;" onclick="setTheme('#00ff00', 'rgba(0,255,0,0.4)', this)"></button>
+<button class="color-btn" style="background: #ff9900;" onclick="setTheme('#ff9900', 'rgba(255,153,0,0.4)', this)"></button>
+<button class="color-btn" style="background: #9900ff;" onclick="setTheme('#9900ff', 'rgba(153,0,255,0.4)', this)"></button>
+<button class="color-btn" style="background: #ffff00;" onclick="setTheme('#ffff00', 'rgba(255,255,0,0.4)', this)"></button>
+<button class="color-btn" style="background: #ff0000;" onclick="setTheme('#ff0000', 'rgba(255,0,0,0.4)', this)"></button>
 </div>
 <h3>Форма кружков</h3>
 <div class="shape-picker">
 <button class="shape-btn active" onclick="setShape('circle', this)">Круг</button>
 <button class="shape-btn" onclick="setShape('sot', this)">Соты</button>
 <button class="shape-btn" onclick="setShape('pup', this)">Пупыр</button>
+<button class="shape-btn" onclick="setShape('sq', this)">Квадр</button>
+<button class="shape-btn" onclick="setShape('drop', this)">Капля</button>
 </div>
 </div>
 <button class="danger-btn" onclick="resetAllData()">Сбросить все данные</button>
-<div class="info-text" style="margin-top: 20px; font-size: 12px; color: #555; text-align: center;">Кастом-Дневник v2.1<br>Сделано с любовью и неоном.</div>
+<div class="info-text" style="margin-top: 20px; font-size: 12px; color: #555; text-align: center;">depdiarym.kust v2.2<br>Сделано с любовью и неоном.</div>
 </div>
 </div>
 <div class="bottom-nav">
@@ -125,12 +115,13 @@ let gradesData = JSON.parse(localStorage.getItem('diaryGrades')) || [{ name: 'А
 let lessonsData = JSON.parse(localStorage.getItem('diaryLessons')) || { "Понедельник": ["Русский", "Математика", "Физика"], "Вторник": ["История", "Английский"], "Среда": ["Химия", "Биология"] };
 let appSettings = JSON.parse(localStorage.getItem('diarySettings')) || { color: '#ffffff', glow: 'rgba(255, 255, 255, 0.4)', shape: 'circle', mask: 'none' };
 let currentSubjectIndex = -1, currentTab = 'dz';
+function applySettings() {
 document.documentElement.style.setProperty('--neon-color', appSettings.color);
 document.documentElement.style.setProperty('--neon-glow', appSettings.glow);
 document.documentElement.style.setProperty('--cell-mask', appSettings.mask);
-if(appSettings.shape === 'circle') document.documentElement.style.setProperty('--cell-shape', '50%');
-else if(appSettings.shape === 'sot') document.documentElement.style.setProperty('--cell-shape', '0%');
-else document.documentElement.style.setProperty('--cell-shape', '45%');
+document.documentElement.style.setProperty('--cell-shape', appSettings.shape === 'circle' ? '50%' : (appSettings.shape === 'sot' ? '0%' : (appSettings.shape === 'pup' ? '45%' : (appSettings.shape === 'sq' ? '10%' : '50% 50% 50% 0%'))));
+}
+applySettings();
 function saveData() { localStorage.setItem('diaryTasks', JSON.stringify(tasks)); localStorage.setItem('diaryGrades', JSON.stringify(gradesData)); localStorage.setItem('diaryLessons', JSON.stringify(lessonsData)); localStorage.setItem('diarySettings', JSON.stringify(appSettings)); }
 const dateEl = document.getElementById('currentDate'); let dateStr = new Date().toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'long' }); dateEl.innerText = dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
 function renderHoneycomb() {
@@ -148,6 +139,8 @@ function setTheme(color, glow, btn) { document.querySelectorAll('.color-btn').fo
 function setShape(shape, btn) { document.querySelectorAll('.shape-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); appSettings.shape = shape;
 if (shape === 'sot') { document.documentElement.style.setProperty('--cell-shape', '0%'); document.documentElement.style.setProperty('--cell-mask', 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)'); appSettings.mask = 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)'; }
 else if (shape === 'pup') { document.documentElement.style.setProperty('--cell-shape', '45%'); document.documentElement.style.setProperty('--cell-mask', 'none'); appSettings.mask = 'none'; }
+else if (shape === 'sq') { document.documentElement.style.setProperty('--cell-shape', '10%'); document.documentElement.style.setProperty('--cell-mask', 'none'); appSettings.mask = 'none'; }
+else if (shape === 'drop') { document.documentElement.style.setProperty('--cell-shape', '50% 50% 50% 0%'); document.documentElement.style.setProperty('--cell-mask', 'none'); appSettings.mask = 'none'; }
 else { document.documentElement.style.setProperty('--cell-shape', '50%'); document.documentElement.style.setProperty('--cell-mask', 'none'); appSettings.mask = 'none'; }
 saveData(); }
 function renderGrades() { const list = document.getElementById('subjectsList'); list.innerHTML = ''; let totalSum = 0, totalCount = 0; gradesData.forEach((sub, index) => { totalSum += sub.grades.reduce((a, b) => a + b, 0); totalCount += sub.grades.length; const div = document.createElement('div'); div.className = 'subject-row'; div.innerHTML = `<div class="sub-info"><span class="sub-name">${sub.name}</span><span class="sub-grades">${sub.grades.length > 0 ? sub.grades.join(', ') : 'нет оценок'}</span></div><button class="add-grade-btn" onclick="openGradeModal(${index})">+</button>`; list.appendChild(div); }); document.getElementById('totalAvg').innerText = totalCount === 0 ? '0.0' : (totalSum / totalCount).toFixed(1); }
@@ -160,8 +153,15 @@ function saveLesson() { const day = document.getElementById('daySelect').value; 
 function resetAllData() { if (confirm('Удалить ВСЕ данные?')) { localStorage.clear(); location.reload(); } }
 function openModal(id) { document.getElementById(id).style.display = 'flex'; }
 function closeModal(id) { document.getElementById(id).style.display = 'none'; }
-function switchTab(tabName, btn) { currentTab = tabName; document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active')); btn.classList.add('active'); ['homeScreen', 'gradesScreen', 'lessonsScreen', 'settingsScreen'].forEach(id => { const el = document.getElementById(id); el.style.display = 'none'; el.style.animation = 'none'; el.offsetHeight; el.style.animation = 'fadeIn 0.5s ease-in-out'; }); const plusBtn = document.getElementById('mainPlusBtn'); if (tabName === 'dz') { document.getElementById('homeScreen').style.display = 'block'; plusBtn.style.display = 'flex'; } else if (tabName === 'grades') { document.getElementById('gradesScreen').style.display = 'block'; plusBtn.style.display = 'none'; renderGrades(); } else if (tabName === 'lessons') { document.getElementById('lessonsScreen').style.display = 'block'; plusBtn.style.display = 'flex'; renderLessons(); } else if (tabName === 'settings') { document.getElementById('settingsScreen').style.display = 'flex'; plusBtn.style.display = 'none'; } }
+function switchTab(tabName, btn) { currentTab = tabName; document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active')); btn.classList.add('active'); ['homeScreen', 'gradesScreen', 'lessonsScreen', 'settingsScreen'].forEach(id => { const el = document.getElementById(id); el.style.display = 'none'; el.style.animation = 'none'; el.offsetHeight; el.style.animation = 'fadeIn 0.5s ease-in-out'; 
+    ['homeScreen', 'gradesScreen', 'lessonsScreen', 'settingsScreen'].forEach(id => { const el = document.getElementById(id); el.style.display = 'none'; el.style.animation = 'none'; el.offsetHeight; el.style.animation = 'fadeIn 0.5s ease-in-out'; }); 
+    const plusBtn = document.getElementById('mainPlusBtn'); 
+    if (tabName === 'dz') { document.getElementById('homeScreen').style.display = 'block'; plusBtn.style.display = 'flex'; } 
+    else if (tabName === 'grades') { document.getElementById('gradesScreen').style.display = 'block'; plusBtn.style.display = 'none'; renderGrades(); } 
+    else if (tabName === 'lessons') { document.getElementById('lessonsScreen').style.display = 'block'; plusBtn.style.display = 'flex'; renderLessons(); } 
+    else if (tabName === 'settings') { document.getElementById('settingsScreen').style.display = 'flex'; plusBtn.style.display = 'none'; } 
+}
 renderHoneycomb(); renderGrades(); renderLessons();
 </script>
 </body>
-</html>
+</html>                                                                                                                                                                                                            
