@@ -6,13 +6,13 @@
 <title>Кастом-Дневник</title>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
-:root { --neon-color: #ffffff; --neon-glow: rgba(255, 255, 255, 0.4); --bg-color: #000000; --cell-shape: 50%; }
+:root { --neon-color: #ffffff; --neon-glow: rgba(255, 255, 255, 0.4); --bg-color: #000000; --cell-shape: 50%; --cell-mask: none; }
 body { background-color: var(--bg-color); color: #fff; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
-.header { padding: 15px 20px; display: flex; justify-content: space-between; font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: 1px; z-index: 10; }
+.header { padding: 15px 20px; display: flex; justify-content: space-between; font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: 1px; z-index: 10; position: sticky; top: 0; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); background: rgba(0,0,0,0.6); }
 .content { flex: 1; position: relative; overflow: hidden; display: flex; flex-direction: column; background-image: radial-gradient(circle, #333 1px, transparent 1px); background-size: 15px 15px; background-position: center; }
 .honeycomb { position: relative; width: 100%; height: 100%; }
 .connection-line { position: absolute; background-color: var(--neon-color); opacity: 0.15; z-index: 1; box-shadow: 0 0 5px var(--neon-color); }
-.cell { position: absolute; background: var(--neon-color); color: #000; border-radius: var(--cell-shape); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 0 0 2px var(--neon-color), 0 0 20px var(--neon-glow); border: 1px solid var(--neon-color); overflow: hidden; z-index: 2; }
+.cell { position: absolute; background: var(--neon-color); color: #000; border-radius: var(--cell-shape); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 0 0 2px var(--neon-color), 0 0 20px var(--neon-glow); border: 1px solid var(--neon-color); overflow: hidden; z-index: 2; -webkit-mask-image: var(--cell-mask); mask-image: var(--cell-mask); }
 .cell:active { transform: scale(0.95) !important; box-shadow: 0 0 0 3px var(--neon-color), 0 0 40px var(--neon-glow); }
 .cell .subject { font-weight: 800; font-size: 16px; margin-bottom: 2px; z-index: 2; }
 .cell .time { font-size: 10px; color: #444; font-weight: 500; z-index: 2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 90%; }
@@ -24,7 +24,9 @@ body { background-color: var(--bg-color); color: #fff; height: 100dvh; display: 
 .cell.pos-3 { width: 100px; height: 100px; left: 5%; top: 60%; }
 .cell.pos-4 { width: 100px; height: 100px; left: 75%; top: 65%; }
 .cell.pos-5 { width: 100px; height: 100px; left: 40%; top: 80%; }
-#gradesScreen, #lessonsScreen, #settingsScreen { display: none; padding: 20px; overflow-y: auto; height: 100%; }
+#gradesScreen, #lessonsScreen, #settingsScreen { display: none; padding: 20px; overflow-y: auto; height: 100%; animation: fadeIn 0.5s ease-in-out; }
+#homeScreen { animation: fadeIn 0.5s ease-in-out; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 .avg-box { background: #1a1a1a; border: 1px solid #444; border-radius: 15px; padding: 20px; text-align: center; margin-bottom: 20px; }
 .avg-box h3 { font-size: 14px; color: #888; margin-bottom: 10px; text-transform: uppercase; }
 .avg-box .avg-number { font-size: 48px; font-weight: bold; color: var(--neon-color); text-shadow: 0 0 15px var(--neon-glow); }
@@ -43,10 +45,10 @@ body { background-color: var(--bg-color); color: #fff; height: 100dvh; display: 
 .color-btn { width: 40px; height: 40px; border-radius: 50%; border: 2px solid #444; cursor: pointer; transition: 0.2s; }
 .color-btn.active { border-color: #fff; transform: scale(1.1); }
 .shape-picker { display: flex; justify-content: space-around; }
-.shape-btn { width: 50px; height: 50px; border: 1px solid #555; background: #000; display: flex; justify-content: center; align-items: center; cursor: pointer; font-size: 12px; color: #888; }
+.shape-btn { width: 60px; height: 60px; border: 1px solid #555; background: #000; display: flex; justify-content: center; align-items: center; cursor: pointer; font-size: 12px; color: #888; border-radius: 10px; }
 .shape-btn.active { border-color: var(--neon-color); color: var(--neon-color); box-shadow: 0 0 10px var(--neon-glow); }
 .danger-btn { background: transparent; color: #ff4d4d; border: 1px solid #ff4d4d; padding: 15px 30px; border-radius: 15px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 20px; width: 100%; }
-.bottom-nav { background-color: #121212; border-top: 1px solid #222; display: flex; justify-content: space-around; align-items: center; padding: 10px 15px 35px 15px; border-radius: 35px 35px 0 0; position: relative; z-index: 50; }
+.bottom-nav { background-color: rgba(18, 18, 18, 0.8); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); border-top: 1px solid rgba(255, 255, 255, 0.1); display: flex; justify-content: space-around; align-items: center; padding: 10px 15px 35px 15px; border-radius: 35px 35px 0 0; position: relative; z-index: 50; }
 .nav-item { background: none; border: none; color: #666; font-size: 14px; padding: 8px 12px; border-radius: 20px; cursor: pointer; transition: all 0.3s ease; }
 .nav-item.active { color: #000; background-color: var(--neon-color); font-weight: bold; box-shadow: 0 0 15px var(--neon-glow); }
 .nav-plus { background-color: var(--neon-color); color: #000; border: none; width: 55px; height: 55px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 32px; font-weight: 300; cursor: pointer; position: relative; z-index: 999; box-shadow: 0 0 15px var(--neon-glow); margin-left: 5px; }
@@ -78,13 +80,13 @@ body { background-color: var(--bg-color); color: #fff; height: 100dvh; display: 
 </div>
 <h3>Форма кружков</h3>
 <div class="shape-picker">
-<button class="shape-btn active" onclick="setShape('50%', this)">Круг</button>
-<button class="shape-btn" onclick="setShape('20%', this)">Соты</button>
-<button class="shape-btn" onclick="setShape('35%', this)">Пупыр</button>
+<button class="shape-btn active" onclick="setShape('circle', this)">Круг</button>
+<button class="shape-btn" onclick="setShape('sot', this)">Соты</button>
+<button class="shape-btn" onclick="setShape('pup', this)">Пупыр</button>
 </div>
 </div>
 <button class="danger-btn" onclick="resetAllData()">Сбросить все данные</button>
-<div class="info-text" style="margin-top: 20px; font-size: 12px; color: #555; text-align: center;">Кастом-Дневник v2.0<br>Сделано с любовью и неоном.</div>
+<div class="info-text" style="margin-top: 20px; font-size: 12px; color: #555; text-align: center;">Кастом-Дневник v2.1<br>Сделано с любовью и неоном.</div>
 </div>
 </div>
 <div class="bottom-nav">
@@ -101,33 +103,33 @@ body { background-color: var(--bg-color); color: #fff; height: 100dvh; display: 
 let tasks = JSON.parse(localStorage.getItem('diaryTasks')) || [{ id: 1, subject: 'Гео', task: 'Параграф 15' },{ id: 2, subject: 'Лит', task: 'Стих' },{ id: 3, subject: 'Алг', task: 'Номера 12-15' }];
 let gradesData = JSON.parse(localStorage.getItem('diaryGrades')) || [{ name: 'Алгебра', grades: [5, 4, 5] },{ name: 'Русский', grades: [4, 4, 3] },{ name: 'Физика', grades: [5, 5] },{ name: 'История', grades: [4] }];
 let lessonsData = JSON.parse(localStorage.getItem('diaryLessons')) || { "Понедельник": ["Русский", "Математика", "Физика"], "Вторник": ["История", "Английский"], "Среда": ["Химия", "Биология"] };
-let appSettings = JSON.parse(localStorage.getItem('diarySettings')) || { color: '#ffffff', glow: 'rgba(255, 255, 255, 0.4)', shape: '50%' };
+let appSettings = JSON.parse(localStorage.getItem('diarySettings')) || { color: '#ffffff', glow: 'rgba(255, 255, 255, 0.4)', shape: 'circle', mask: 'none' };
 let currentSubjectIndex = -1, currentTab = 'dz';
 document.documentElement.style.setProperty('--neon-color', appSettings.color);
 document.documentElement.style.setProperty('--neon-glow', appSettings.glow);
-document.documentElement.style.setProperty('--cell-shape', appSettings.shape);
+document.documentElement.style.setProperty('--cell-mask', appSettings.mask);
+if(appSettings.shape === 'circle') document.documentElement.style.setProperty('--cell-shape', '50%');
+else if(appSettings.shape === 'sot') document.documentElement.style.setProperty('--cell-shape', '0%');
+else document.documentElement.style.setProperty('--cell-shape', '45%');
 function saveData() { localStorage.setItem('diaryTasks', JSON.stringify(tasks)); localStorage.setItem('diaryGrades', JSON.stringify(gradesData)); localStorage.setItem('diaryLessons', JSON.stringify(lessonsData)); localStorage.setItem('diarySettings', JSON.stringify(appSettings)); }
 const dateEl = document.getElementById('currentDate'); let dateStr = new Date().toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'long' }); dateEl.innerText = dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
 function renderHoneycomb() {
 const container = document.getElementById('homeScreen'); container.innerHTML = '';
 const centers = [{ x: 50, y: 45 }, { x: 13, y: 15 }, { x: 77, y: 20 }, { x: 10, y: 65 }, { x: 80, y: 70 }, { x: 45, y: 85 }];
-if (tasks.length > 1) {
-for (let i = 1; i < tasks.length && i < 6; i++) {
-const line = document.createElement('div'); line.className = 'connection-line';
-const p1 = centers[0], p2 = centers[i];
-const length = Math.sqrt(Math.pow(p2.x - p1.x, 2) + Math.pow(p2.y - p1.y, 2));
-const angle = Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180 / Math.PI;
-line.style.width = `${length}%`; line.style.height = '2px'; line.style.left = `${p1.x}%`; line.style.top = `${p1.y}%`; line.style.transformOrigin = '0 0'; line.style.transform = `rotate(${angle}deg)`;
-container.appendChild(line);
-}}
+if (tasks.length > 1) { for (let i = 1; i < tasks.length && i < 6; i++) { const line = document.createElement('div'); line.className = 'connection-line'; const p1 = centers[0], p2 = centers[i]; const length = Math.sqrt(Math.pow(p2.x - p1.x, 2) + Math.pow(p2.y - p1.y, 2)); const angle = Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180 / Math.PI; line.style.width = `${length}%`; line.style.height = '2px'; line.style.left = `${p1.x}%`; line.style.top = `${p1.y}%`; line.style.transformOrigin = '0 0'; line.style.transform = `rotate(${angle}deg)`; container.appendChild(line); }}
 tasks.slice(0, 6).forEach((task, index) => {
 const div = document.createElement('div'); div.className = `cell pos-${index}`;
+div.style.animation = `fadeIn 0.6s ease-out ${index * 0.1}s both`;
 div.innerHTML = `<span class="subject">${task.subject.substring(0, 4)}</span><span class="time">${task.task.substring(0, 12)}</span>`;
 div.onclick = () => alert(`Предмет: ${task.subject}\nЗадание: ${task.task}`);
 container.appendChild(div);
 }); }
 function setTheme(color, glow, btn) { document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); appSettings.color = color; appSettings.glow = glow; document.documentElement.style.setProperty('--neon-color', color); document.documentElement.style.setProperty('--neon-glow', glow); saveData(); }
-function setShape(shape, btn) { document.querySelectorAll('.shape-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); appSettings.shape = shape; document.documentElement.style.setProperty('--cell-shape', shape); saveData(); }
+function setShape(shape, btn) { document.querySelectorAll('.shape-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); appSettings.shape = shape;
+if (shape === 'sot') { document.documentElement.style.setProperty('--cell-shape', '0%'); document.documentElement.style.setProperty('--cell-mask', 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)'); appSettings.mask = 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)'; }
+else if (shape === 'pup') { document.documentElement.style.setProperty('--cell-shape', '45%'); document.documentElement.style.setProperty('--cell-mask', 'none'); appSettings.mask = 'none'; }
+else { document.documentElement.style.setProperty('--cell-shape', '50%'); document.documentElement.style.setProperty('--cell-mask', 'none'); appSettings.mask = 'none'; }
+saveData(); }
 function renderGrades() { const list = document.getElementById('subjectsList'); list.innerHTML = ''; let totalSum = 0, totalCount = 0; gradesData.forEach((sub, index) => { totalSum += sub.grades.reduce((a, b) => a + b, 0); totalCount += sub.grades.length; const div = document.createElement('div'); div.className = 'subject-row'; div.innerHTML = `<div class="sub-info"><span class="sub-name">${sub.name}</span><span class="sub-grades">${sub.grades.length > 0 ? sub.grades.join(', ') : 'нет оценок'}</span></div><button class="add-grade-btn" onclick="openGradeModal(${index})">+</button>`; list.appendChild(div); }); document.getElementById('totalAvg').innerText = totalCount === 0 ? '0.0' : (totalSum / totalCount).toFixed(1); }
 function renderLessons() { const list = document.getElementById('lessonsList'); list.innerHTML = ''; for (const day in lessonsData) { if (lessonsData[day].length === 0) continue; const div = document.createElement('div'); div.className = 'lesson-card'; div.innerHTML = `<div class="lesson-info"><span class="lesson-day">${day}</span><span class="lesson-list">${lessonsData[day].join(', ')}</span></div>`; list.appendChild(div); } if (list.innerHTML === '') list.innerHTML = '<p style="text-align:center; color:#555;">Пока нет уроков.</p>'; }
 function handlePlusClick() { if (currentTab === 'dz') openModal('addTaskModal'); else if (currentTab === 'lessons') openModal('addLessonModal'); }
@@ -138,7 +140,7 @@ function saveLesson() { const day = document.getElementById('daySelect').value; 
 function resetAllData() { if (confirm('Удалить ВСЕ данные?')) { localStorage.clear(); location.reload(); } }
 function openModal(id) { document.getElementById(id).style.display = 'flex'; }
 function closeModal(id) { document.getElementById(id).style.display = 'none'; }
-function switchTab(tabName, btn) { currentTab = tabName; document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active')); btn.classList.add('active'); ['homeScreen', 'gradesScreen', 'lessonsScreen', 'settingsScreen'].forEach(id => document.getElementById(id).style.display = 'none'); const plusBtn = document.getElementById('mainPlusBtn'); if (tabName === 'dz') { document.getElementById('homeScreen').style.display = 'block'; plusBtn.style.display = 'flex'; } else if (tabName === 'grades') { document.getElementById('gradesScreen').style.display = 'block'; plusBtn.style.display = 'none'; renderGrades(); } else if (tabName === 'lessons') { document.getElementById('lessonsScreen').style.display = 'block'; plusBtn.style.display = 'flex'; renderLessons(); } else if (tabName === 'settings') { document.getElementById('settingsScreen').style.display = 'flex'; plusBtn.style.display = 'none'; } }
+function switchTab(tabName, btn) { currentTab = tabName; document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active')); btn.classList.add('active'); ['homeScreen', 'gradesScreen', 'lessonsScreen', 'settingsScreen'].forEach(id => { const el = document.getElementById(id); el.style.display = 'none'; el.style.animation = 'none'; el.offsetHeight; el.style.animation = 'fadeIn 0.5s ease-in-out'; }); const plusBtn = document.getElementById('mainPlusBtn'); if (tabName === 'dz') { document.getElementById('homeScreen').style.display = 'block'; plusBtn.style.display = 'flex'; } else if (tabName === 'grades') { document.getElementById('gradesScreen').style.display = 'block'; plusBtn.style.display = 'none'; renderGrades(); } else if (tabName === 'lessons') { document.getElementById('lessonsScreen').style.display = 'block'; plusBtn.style.display = 'flex'; renderLessons(); } else if (tabName === 'settings') { document.getElementById('settingsScreen').style.display = 'flex'; plusBtn.style.display = 'none'; } }
 renderHoneycomb(); renderGrades(); renderLessons();
 </script>
 </body>
